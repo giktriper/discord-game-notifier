@@ -121,7 +121,7 @@ npm run app          # бот + окно Electron
 
 Готово — дашборд придёт в Telegram! 🎉
 
-> 💡 Альтернатива: можно положить токены в `.env`
+> 💡 Альтернатива: можно положить токены в `config.json` (Может не быть при первом запуске, появляется только после нажатия сохранить)
 > (`DISCORD_TOKEN=`, `TELEGRAM_TOKEN=`, `TELEGRAM_CHAT_ID=`) — панель их подхватит.
 
 ---
@@ -144,7 +144,7 @@ npm run app          # бот + окно Electron
 
 | Ключ | По умолчанию | Описание |
 |---|---|---|
-| `discordToken` | `""` | Токен Discord-бота (приоритет над `.env`) |
+| `discordToken` | `""` | Токен Discord-бота (приоритет над `config.js`) |
 | `telegramToken` | `""` | Токен Telegram-бота |
 | `telegramChatId` | `""` | Куда слать дашборд |
 | `watchedUsers` | `[]` | Список ID для слежки (`[]` = все) |
@@ -168,7 +168,6 @@ discord-game-notifier/
 ├── package.json        # зависимости и скрипты
 ├── config.json         # настройки (создаётся сам) ⚠ не коммитить
 ├── dashboard.json      # ID сообщения дашборда (создаётся сам)
-├── .env                # токены (опционально)      ⚠ не коммитить
 ├── build/
 │   └── icon.ico        # иконка для EXE
 └── docs/
@@ -201,7 +200,7 @@ npm run dist     # сборка → dist/GameBotPanel.exe
 ```
 index.js  desktop.js  page.html  package.json  ИНСТРУКЦИЯ.txt
 ```
-(без `config.json`, `.env`, `node_modules`)
+(без `config.json`, `node_modules`)
 
 Друг у себя: `npm install` → `npm run app` → вводит свои токены в панели → пользуется.
 
@@ -246,7 +245,7 @@ index.js  desktop.js  page.html  package.json  ИНСТРУКЦИЯ.txt
 ## 🔒 Безопасность
 
 - Токены — это пароли. **Никому их не передавай** и не коммить в git
-- Файлы `.env` и `config.json` добавлены в `.gitignore`
+- Файлы `config.json` добавлены в `.gitignore`
 - Веб-панель слушает только `127.0.0.1` — извне недоступна
 - Если токен засветился публично — отзови его (`@BotFather → /revoke`, Discord Portal → Reset Token)
 
