@@ -12,12 +12,6 @@
   <img src="https://img.shields.io/badge/platform-Windows-lightgrey" alt="Platform">
 </p>
 
-<p align="center">
-  <img src="docs/screenshots/telegram-dashboard.png" width="360" alt="Дашборд в Telegram">
-  &nbsp;
-  <img src="docs/screenshots/web-panel.png" width="360" alt="Веб-панель">
-</p>
-
 ---
 
 ## 📚 Содержание
