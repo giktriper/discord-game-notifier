@@ -259,5 +259,5 @@ index.js  desktop.js  page.html  package.json  ИНСТРУКЦИЯ.txt
 ---
 
 <p align="center">
-  Сделано с ❤️ и Node.js
+  Сделано с помощью любви, вайбкода и Node.js! Спасибо Qwen!
 </p>
