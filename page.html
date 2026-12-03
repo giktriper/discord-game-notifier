@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>Панель управления ботом</title>
+<style>
+  body { background:#1e1f22; color:#dbdee1; font-family:'Segoe UI',Arial,sans-serif; margin:0; padding:20px; }
+  h1 { font-size:20px; color:#fff; }
+  h2 { font-size:15px; margin:0 0 12px 0; color:#fff; }
+  .card { background:#2b2d31; border-radius:10px; padding:16px; margin-bottom:16px; max-width:760px; }
+  .card.warn { border:1px solid #f0b232; }
+  table { width:100%; border-collapse:collapse; }
+  td,th { padding:6px 8px; text-align:left; border-bottom:1px solid #3f4147; font-size:14px; }
+  label { display:block; margin:8px 0; cursor:pointer; }
+  input[type=number], input[type=text], input[type=password] { background:#1e1f22; color:#dbdee1; border:1px solid #3f4147; border-radius:4px; padding:5px; }
+  input[type=number] { width:60px; }
+  input.wide { width:95%; }
+  button { background:#5865f2; color:#fff; border:0; border-radius:4px; padding:7px 14px; cursor:pointer; margin:4px 6px 4px 0; }
+  button.gray { background:#4e5058; }
+  button.red { background:#f23f43; }
+  button.green { background:#23a55a; }
+  pre { background:#111214; padding:10px; border-radius:6px; height:220px; overflow:auto; font-size:12px; margin:0; }
+  .chip { display:inline-block; background:#3f4147; border-radius:12px; padding:3px 10px; margin:2px; font-size:13px; }
+  .chip b { cursor:pointer; margin-left:8px; color:#f23f43; }
+  .muted { color:#949ba4; font-size:13px; }
+</style>
+</head>
+<body>
+
+<h1>🤖 Панель управления ботом</h1>
+
+<div class="card warn" id="connCard">
+  <h2>🔑 Подключение (токены ботов)</h2>
+  <div id="connStatus" class="muted"></div>
+  <div id="connCurrent" class="muted"></div>
+  <label>Discord-токен:
+    <input type="password" id="discordToken" class="wide" placeholder="оставь пустым — сохранить текущий">
+  </label>
+  <label>Telegram-токен:
+    <input type="password" id="telegramToken" class="wide" placeholder="оставь пустым — сохранить текущий">
+  </label>
+  <label>Telegram chat ID:
+    <input type="text" id="telegramChatId" class="wide" placeholder="например 123456789 или -1001234567890">
+  </label>
+  <label><input type="checkbox" id="showTokens" onchange="toggleTokenView()"> показывать введённое</label>
+  <button class="green" onclick="saveCreds()">💾 Сохранить и переподключить</button>
+  <div class="muted">
+    Discord-токен: Developer Portal → Bot → Reset Token.<br>
+    Telegram-токен: @BotFather. Chat ID: написать боту и открыть getUpdates.
+  </div>
+</div>
+
+<div class="card">
+  <h2>📊 Пользователи <span id="online" class="muted"></span></h2>
+  <table><tbody id="users"></tbody></table>
+</div>
+
+<div class="card">
+  <h2>⚙️ Функции</h2>
+  <label><input type="checkbox" id="sendEventMessages" onchange="setBool('sendEventMessages', this.checked)"> Отдельные сообщения о событиях в Telegram</label>
+  <label><input type="checkbox" id="deleteOldOnStart" onchange="setBool('deleteOldOnStart', this.checked)"> Удалять старый дашборд при запуске бота</label>
+  <label><input type="checkbox" id="groupNotifyEnabled" onchange="setBool('groupNotifyEnabled', this.checked)"> Оповещения о сквадах</label>
+  <label>Порог сквада (человек): <input type="number" id="groupNotifyCount" min="2" value="3" onchange="setNum('groupNotifyCount', this.value)"></label>
+  <button onclick="post({recreate:true})">🔄 Пересоздать дашборд</button>
+  <button class="red" onclick="if(confirm('Остановить бота?')) post({stop:true})">⏹ Остановить бота</button>
+</div>
+
+<div class="card">
+  <h2>🚫 Игнорируемые активности</h2>
+  <div id="ignored"></div>
+  <br>
+  <input type="text" id="newIgnored" placeholder="Название, например Minecraft">
+  <button onclick="addIgnored()">Добавить</button>
+</div>
+
+<div class="card">
+  <h2>📜 Логи</h2>
+  <pre id="logs"></pre>
+</div>
+
+<script>
+function post(patch) {
+  return fetch('/api/config', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch)
+  });
+}
+function setBool(k, v) { var o = {}; o[k] = v; post(o); }
+function setNum(k, v) { var o = {}; o[k] = parseInt(v, 10); post(o); }
+function addIgnored() {
+  var el = document.getElementById('newIgnored');
+  if (el.value.trim()) { post({ addIgnored: el.value }); el.value = ''; setTimeout(refresh, 300); }
+}
+function removeIgnored(name) { post({ removeIgnored: name }); setTimeout(refresh, 300); }
+function toggleUser(id) { post({ toggleUser: id }); setTimeout(refresh, 300); }
+
+function toggleTokenView() {
+  var t = document.getElementById('showTokens').checked;
+  document.getElementById('discordToken').type = t ? 'text' : 'password';
+  document.getElementById('telegramToken').type = t ? 'text' : 'password';
+}
+
+function saveCreds() {
+  var p = {};
+  var d = document.getElementById('discordToken').value.trim();
+  var t = document.getElementById('telegramToken').value.trim();
+  var c = document.getElementById('telegramChatId').value.trim();
+  if (d) p.discordToken = d;
+  if (t) p.telegramToken = t;
+  if (c) p.telegramChatId = c;
+
+  fetch('/api/credentials', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(p)
+  }).then(function () {
+    document.getElementById('discordToken').value = '';
+    document.getElementById('telegramToken').value = '';
+    document.getElementById('telegramChatId').value = '';
+    setTimeout(refresh, 2000);
+  });
+}
+
+var dots = { online: '🟢', idle: '🟡', dnd: '🔴', offline: '⚪' };
+
+async function refresh() {
+  var r = await fetch('/api/state');
+  var s = await r.json();
+
+  // Статус подключения
+  var st = document.getElementById('connStatus');
+  if (s.connected) {
+    st.innerHTML = '✅ Discord подключён: <b>' + s.botTag + '</b>';
+    document.getElementById('connCard').classList.remove('warn');
+  } else {
+    st.innerHTML = '⚠ Discord НЕ подключён — введи токены ниже и нажми «Сохранить»';
+    document.getElementById('connCard').classList.add('warn');
+  }
+  document.getElementById('connCurrent').innerHTML =
+    'Сейчас: Discord ' + s.creds.discord + ' · TG ' + s.creds.telegram + ' · chat ' + s.creds.chatId;
+
+  document.getElementById('online').textContent = '· в сети: ' + s.online + ' из ' + s.total;
+
+  var html = '<tr><th></th><th>Имя</th><th>Игра</th><th>Показывать</th></tr>';
+  for (var i = 0; i < s.users.length; i++) {
+    var u = s.users[i];
+    html += '<tr><td>' + (dots[u.status] || '⚪') + '</td><td>' + u.username +
+            '</td><td>' + (u.game || '—') +
+            '</td><td><input type="checkbox" ' + (u.hidden ? '' : 'checked') +
+            ' onchange="toggleUser(\'' + u.id + '\')"></td></tr>';
+  }
+  document.getElementById('users').innerHTML = html;
+
+  document.getElementById('sendEventMessages').checked = s.config.sendEventMessages;
+  document.getElementById('deleteOldOnStart').checked = s.config.deleteOldOnStart;
+  document.getElementById('groupNotifyEnabled').checked = s.config.groupNotifyEnabled;
+  document.getElementById('groupNotifyCount').value = s.config.groupNotifyCount;
+
+  var ig = '';
+  for (var j = 0; j < s.config.ignoredActivities.length; j++) {
+    var n = s.config.ignoredActivities[j];
+    ig += '<span class="chip">' + n + '<b onclick="removeIgnored(\'' + n.replace(/'/g, "\\'") + '\')">×</b></span>';
+  }
+  document.getElementById('ignored').innerHTML = ig || '<span class="muted">пусто</span>';
+
+  var pre = document.getElementById('logs');
+  pre.textContent = s.logs.join('\n');
+  pre.scrollTop = pre.scrollHeight;
+}
+
+setInterval(refresh, 2000);
+refresh();
+</script>
+</body>
+</html>
