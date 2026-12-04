@@ -238,7 +238,6 @@ index.js  desktop.js  page.html  package.json  ИНСТРУКЦИЯ.txt
 - [ ] Статистика игрового времени
 - [ ] Тихие часы (без уведомлений ночью)
 - [ ] Команды в Telegram (`/status`, `/whois`)
-- [ ] Telegram Mini App интерфейс
 - [ ] База данных истории активностей
 
 ---
