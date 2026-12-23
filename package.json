@@ -1,0 +1,32 @@
+{
+  "name": "gamewatch",
+  "version": "1.0.0",
+  "description": "Discord presence monitor with live Telegram dashboard and local GameWatch panel",
+  "main": "desktop.js",
+  "scripts": {
+    "start": "electron .",
+    "bot": "node index.js",
+    "dist": "electron-builder --win portable"
+  },
+  "build": {
+    "appId": "ru.gamewatch.app",
+    "productName": "GameWatch",
+    "files": [
+      "desktop.js"
+    ],
+    "win": {
+      "icon": "build/icon.ico"
+    },
+    "portable": {
+      "artifactName": "GameWatch.exe"
+    }
+  },
+  "dependencies": {
+    "discord.js": "^14.28.1",
+    "dotenv": "^18.0.10"
+  },
+  "devDependencies": {
+    "electron": "^45.6.1",
+    "electron-builder": "^26.18.0"
+  }
+}
